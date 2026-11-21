@@ -1,0 +1,162 @@
+@import '@/assets/styles/variables.module.scss';
+
+.nursingPlan {
+  // 操作列图标与文字间距
+  .opIcon {
+    margin-right: 3px;
+    vertical-align: -2px;
+  }
+
+  // 列表操作按钮之间的间距，贴近原型
+  .el-table .el-button + .el-button {
+    margin-left: 8px;
+  }
+}
+
+.el-dialog {
+  // 新增 / 修改护理计划弹窗
+  .planNameInput {
+    max-width: 100%;
+  }
+
+  // 排序：减号 + 输入框 + 加号
+  .sortStepper {
+    display: inline-flex;
+    align-items: center;
+    width: 164px;
+
+    .el-input-number {
+      width: 90px;
+
+      .el-input__wrapper {
+        border-radius: 0;
+        border-color: $--color-border;
+      }
+    }
+
+    .stepBtn {
+      width: 36px;
+      height: 32px;
+      padding: 0;
+      background-color: #f5f7fa;
+      border-color: $--color-border;
+      color: #606266;
+
+      &:first-child {
+        border-radius: 4px 0 0 4px;
+      }
+      &:last-child {
+        border-radius: 0 4px 4px 0;
+        margin-left: -1px;
+      }
+    }
+  }
+
+  // 护理项目编辑器
+  .projectEditor {
+    width: 100%;
+    border: 1px solid $--color-border;
+    border-radius: 4px;
+    overflow: hidden;
+
+    .editorHead,
+    .editorRow {
+      display: flex;
+      align-items: center;
+    }
+
+    .editorHead {
+      height: 44px;
+      line-height: 44px;
+      background-color: #f5f7fa;
+      color: #606266;
+      font-weight: 500;
+      font-size: 14px;
+      text-align: center;
+      border-bottom: 1px solid $--color-border;
+    }
+
+    .editorBody {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .editorRow {
+      padding: 8px 0;
+      border-bottom: 1px solid $--color-border;
+
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+
+    .editorCell {
+      display: flex;
+      justify-content: center;
+      padding: 0 8px;
+      box-sizing: border-box;
+
+      .el-input-number {
+        width: 100%;
+      }
+    }
+
+    // 列宽：与表头保持一致
+    .col-name {
+      width: 26%;
+    }
+    .col-time {
+      width: 25%;
+    }
+    .col-cycle {
+      width: 18%;
+    }
+    .col-frequency {
+      width: 20%;
+    }
+    .col-op {
+      width: 11%;
+      min-width: 80px;
+    }
+
+    // 必填项未填写时的错误边框（select / time-picker / input-number 统一处理）
+    .is-error .el-input__wrapper {
+      box-shadow: 0 0 0 1px $--color-danger inset;
+    }
+
+    .op-del {
+      color: $--color-primary;
+
+      .el-icon {
+        margin-right: 3px;
+      }
+    }
+
+    .editorEmpty {
+      height: 72px;
+      line-height: 72px;
+      text-align: center;
+      color: $--color-info;
+      font-size: 14px;
+    }
+  }
+
+  // 护理项目底部：加载提示 + 添加按钮
+  .projectFooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 10px;
+
+    .projectTip {
+      font-size: 13px;
+      color: $green;
+
+      &.is-load-error {
+        color: $--color-danger;
+        cursor: pointer;
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.care.nursing.mapper.NursingProjectPlanMapper">
+
+    <!-- 批量写入计划明细：计划保存时先删后插，保证明细与提交内容完全一致 -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        insert into nursing_project_plan
+            (plan_id, project_id, execute_time, execute_cycle, execute_frequency, create_time)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.planId}, #{item.projectId}, #{item.executeTime}, #{item.executeCycle}, #{item.executeFrequency}, now())
+        </foreach>
+    </insert>
+
+    <delete id="deleteByPlanId" parameterType="Long">
+        delete from nursing_project_plan where plan_id = #{planId}
+    </delete>
+
+    <delete id="deleteByPlanIds">
+        delete from nursing_project_plan where plan_id in
+        <foreach item="planId" collection="array" open="(" separator="," close=")">
+            #{planId}
+        </foreach>
+    </delete>
+</mapper>

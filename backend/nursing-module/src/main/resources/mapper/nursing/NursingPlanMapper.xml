@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.care.nursing.mapper.NursingPlanMapper">
+
+    <resultMap type="NursingPlan" id="NursingPlanResult">
+        <result property="id"    column="id"    />
+        <result property="sortNo"    column="sort_no"    />
+        <result property="planName"    column="plan_name"    />
+        <result property="status"    column="status"    />
+        <result property="remark"    column="remark"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <resultMap type="NursingProjectPlan" id="NursingProjectPlanResult">
+        <result property="id"    column="id"    />
+        <result property="planId"    column="plan_id"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="executeTime"    column="execute_time"    />
+        <result property="executeCycle"    column="execute_cycle"    />
+        <result property="executeFrequency"    column="execute_frequency"    />
+        <result property="projectName"    column="project_name"    />
+    </resultMap>
+
+    <sql id="selectNursingPlanVo">
+        select id, sort_no, plan_name, status, remark, create_time, update_time from nursing_plan
+    </sql>
+
+    <!-- 列表：名称模糊匹配、状态精确匹配；按排序号升序，其次按主键倒序 -->
+    <select id="selectNursingPlanList" parameterType="NursingPlan" resultMap="NursingPlanResult">
+        <include refid="selectNursingPlanVo"/>
+        <where>
+            <if test="planName != null  and planName != ''"> and plan_name like concat('%', #{planName}, '%')</if>
+            <if test="status != null "> and status = #{status}</if>
+        </where>
+        order by sort_no asc, id desc
+    </select>
+
+    <select id="selectNursingPlanById" parameterType="Long" resultMap="NursingPlanResult">
+        <include refid="selectNursingPlanVo"/>
+        where id = #{id}
+    </select>
+
+    <!-- 下拉选择：只取启用的计划 -->
+    <select id="selectNursingPlanAll" resultMap="NursingPlanResult">
+        <include refid="selectNursingPlanVo"/>
+        where status = 1
+        order by sort_no asc, id asc
+    </select>
+
+    <!-- 明细查询：联表带出项目名称，按计划内主键顺序返回 -->
+    <select id="selectProjectsByPlanId" parameterType="Long" resultMap="NursingProjectPlanResult">
+        select pp.id, pp.plan_id, pp.project_id, pp.execute_time, pp.execute_cycle, pp.execute_frequency,
+               p.name as project_name
+        from nursing_project_plan pp
+        left join nursing_project p on p.id = pp.project_id
+        where pp.plan_id = #{planId}
+        order by pp.id asc
+    </select>
+
+    <insert id="insertNursingPlan" parameterType="NursingPlan" useGeneratedKeys="true" keyProperty="id">
+        insert into nursing_plan
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="sortNo != null">sort_no,</if>
+            <if test="planName != null and planName != ''">plan_name,</if>
+            <if test="status != null">status,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="sortNo != null">#{sortNo},</if>
+            <if test="planName != null and planName != ''">#{planName},</if>
+            <if test="status != null">#{status},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateNursingPlan" parameterType="NursingPlan">
+        update nursing_plan
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="sortNo != null">sort_no = #{sortNo},</if>
+            <if test="planName != null and planName != ''">plan_name = #{planName},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteNursingPlanByIds">
+        delete from nursing_plan where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
