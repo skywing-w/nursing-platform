@@ -91,6 +91,60 @@ spring:
           max-active: 8
           # #连接池最大阻塞等待时间（使用负值表示没有限制）
           max-wait: -1ms
+  # Spring AI 配置
+  # 说明：本项目为 Spring Boot 4.x，只能搭配 Spring AI 2.x（1.x 仅支持 Boot 3.4/3.5）
+  # 对话与向量分属两家服务：DeepSeek 只提供 chat，没有 embedding 接口，
+  # 所以 embedding 单独走 bge-m3（硅基流动 API 或本地 Ollama，都是 OpenAI 兼容端点）。
+  ai:
+    openai:
+      # 对话模型：DeepSeek。Key 只走环境变量，禁止提交进仓库。
+      # 默认占位符是为了没有密钥时应用也能启动（调用时走降级分支）。
+      api-key: ${DEEPSEEK_API_KEY:sk-placeholder-set-DEEPSEEK_API_KEY}
+      base-url: ${AI_BASE_URL:https://api.deepseek.com}
+      chat:
+        # 注意：Spring AI 2.0 已扁平化，是 chat.model，不是 chat.options.model
+        model: ${AI_CHAT_MODEL:deepseek-chat}
+        # 单次调用输出上限，这是成本控制的唯一硬约束
+        max-tokens: 2048
+        temperature: 0.7
+
+# AI 助手业务配置
+ai:
+  # 向量模型：bge-m3，默认走本地 Ollama（零成本、离线可用）
+  # 前提：本机已安装 Ollama 并执行过 ollama pull bge-m3
+  # 切换云端只需改环境变量，代码不用动：
+  #   硅基流动：EMBEDDING_BASE_URL=https://api.siliconflow.cn/v1  EMBEDDING_MODEL=BAAI/bge-m3
+  embedding:
+    base-url: ${EMBEDDING_BASE_URL:http://localhost:11434/v1}
+    # Ollama 不校验 key，随便填一个非空值即可（Spring AI 要求非空）
+    api-key: ${EMBEDDING_API_KEY:ollama}
+    model: ${EMBEDDING_MODEL:bge-m3}
+    # dimensions 留空：bge-m3 固定 1024 维，Ollama 兼容层不保证支持该参数
+    # dimensions: 1024
+  # RAG 检索参数
+  rag:
+    # 是否启用知识库检索增强
+    enabled: true
+    # 取回切片数
+    top-k: 4
+    # 相似度阈值：必设，否则 topK 会把最不相关的几条也塞进上下文，模型照样自信作答
+    similarity-threshold: 0.45
+    # 启动时把 ai_knowledge_chunk 灌入向量库，条数超过这个值才输出日志提示
+    bootstrap: true
+  assistant:
+    # 系统提示：角色、边界、回答风格
+    system-prompt: |
+      你是养老护理管理平台的智能助手，服务于护理员、护士长与院方管理人员。
+      回答要求：
+      1. 涉及院内安排（洗澡、探视、供餐、停水、值班、活动等）时，必须依据检索到的知识库内容作答，
+         查不到就明确说「知识库里没有这条记录」，不要凭常识推测；
+      2. 涉及具体老人信息（护理等级、告警、健康评估）时，先调用工具查询再回答；
+      3. 涉及用药、诊断等医疗决策，只做护理层面建议，并提示以医生意见为准；
+      4. 回答简洁、条目化，中文作答。
+    # 带上最近多少轮历史（Spring AI 的 MessageWindowChatMemory 上限）
+    max-history-messages: 20
+    # 单轮问答落库开关
+    persist: true
 
 # token配置
 token:
